@@ -1,20 +1,18 @@
 {
   "decade_format": {
     "1": {"match": "^\\d$", "format": "{x}"},
-    "2": {"match": "^1\\d$", "format": "{number}"},
-    "3": {"match": "^2\\d$", "format": "{number}"},
+    "2": {"match": "^1\\d$", "format": "{xx}"},
+    "3": {"match": "^2\\d$", "format": "{xx}"},
     "4": {"match": "^\\d0$", "format": "{x0}"},
     "5": {"match": "^[3-9]\\d$", "format": "{x0} y {x}"},
     "default": "{number}"
   },
   "hundreds_format": {
-    "0": {"match": "^0\\d{2}$", "format": "{formatted_decade}"},
-    "1": {"match": "^100$", "format": "cien"},
-    "2": {"match": "^1\\d{2}$", "format": "ciento {formatted_decade}"},
-    "3": {"match": "^[2-468]\\d{2}$", "format": "{x_in_x00}cientos {formatted_decade}"},
-    "4": {"match": "^5\\d{2}$", "format": "quinientos {formatted_decade}"},
-    "5": {"match": "^7\\d{2}$", "format": "setecientos {formatted_decade}"},
-    "6": {"match": "^9\\d{2}$", "format": "novecientos {formatted_decade}"},
+    "1": {"match": "^0$", "format": ""},
+    "2": {"match": "^\\d\\d?$", "format": "{formatted_decade}"},
+    "3": {"match": "^[1-9]00$", "format": "{x00}"},
+    "4": {"match": "^1\\d{2}$", "format": "ciento {formatted_decade}"},
+    "5": {"match": "^[2-9]\\d{2}$", "format": "{x00} {formatted_decade}"},
     "default": "{number}"
   },
   "thousand_format": {
@@ -24,10 +22,9 @@
   },
   "year_format": {
     "1": {"match": "^\\d\\d?$", "format": "{formatted_decade} {bc}"},
-    "2": {"match": "^\\d00$", "format": "{formatted_hundreds} {bc}"},
-    "3": {"match": "^\\d{3}$", "format": "{formatted_hundreds} {bc}"},
-    "4": {"match": "^\\d{4}$", "format": "{formatted_thousand} {bc}"},
-    "default": "{year} {bc}",
+    "2": {"match": "^\\d{3}$", "format": "{formatted_hundreds} {bc}"},
+    "3": {"match": "^\\d{4}$", "format": "{formatted_thousand} {bc}"},
+    "default": "{number} {bc}",
     "bc": "a.C."
   },
   "date_format": {
@@ -39,7 +36,7 @@
     "yesterday": "ayer"
   },
   "date_time_format": {
-    "date_time": "{formatted_date} a las {formatted_time}"
+    "date_time": "{formatted_date} a {formatted_time}"
   },
   "weekday": {
     "0": "lunes",
@@ -49,16 +46,6 @@
     "4": "viernes",
     "5": "sábado",
     "6": "domingo"
-  },
-  "relative_day_of_week": {
-    "next": ["próximo", "próxima", "que viene"],
-    "last": ["pasado", "pasada"],
-    "this": ["este", "esta"]
-  },
-  "relative_month": {
-    "next": ["próximo", "que viene"],
-    "last": "pasado",
-    "this": "este"
   },
   "date": {
     "1": "uno",

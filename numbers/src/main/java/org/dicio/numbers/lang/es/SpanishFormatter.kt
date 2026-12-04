@@ -5,6 +5,7 @@ import org.dicio.numbers.unit.MixedFraction
 import org.dicio.numbers.util.Utils
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
 
@@ -17,27 +18,13 @@ class SpanishFormatter : Formatter("config/es-es") {
                 return sign + pronouncePositive(mixedFraction.whole, false)
             }
 
-            // Spanish context: some fractions are gendered. "un medio" (a half) vs "una media tarta" (a half cake)
-            val isFemale = mixedFraction.whole == 0L
-            val denominatorString = when (mixedFraction.denominator) {
-                2 -> if (isFemale) "media" else "medio"
-                else -> {
-                    // Ordinals are used for other denominators, e.g., "tercio", "cuarto", "quinto"
-                    val ordinal = pronouncePositive(mixedFraction.denominator.toLong(), true)
-                    if (mixedFraction.numerator > 1) {
-                        // pluralize, e.g. "quinto" -> "quintos"
-                        if (ordinal.endsWith("o")) ordinal.dropLast(1) + "os" else ordinal + "s"
-                    } else {
-                        if (ordinal.endsWith("o")) ordinal.dropLast(1) + "o" else ordinal // e.g. tercio, not tercer
-                    }
-                }
-            }
-
+            val plural = mixedFraction.numerator != 1
             val numeratorString = if (mixedFraction.numerator == 1) {
-                if (isFemale) "una" else "un"
+                "un"
             } else {
-                pronouncePositive(mixedFraction.numerator.toLong(), false)
+                pronounceBeforeMultiplier(mixedFraction.numerator.toLong())
             }
+            val denominatorString = formatFractionDenominator(mixedFraction.denominator, plural)
 
             return if (mixedFraction.whole == 0L) {
                 "$sign$numeratorString $denominatorString"
@@ -50,13 +37,46 @@ class SpanishFormatter : Formatter("config/es-es") {
         }
     }
 
+    private fun formatFractionDenominator(denominator: Int, plural: Boolean): String {
+        val singular = when {
+            denominator == 2 -> "medio"
+            denominator == 3 -> "tercio"
+            denominator in 4..10 -> pronouncePositive(denominator.toLong(), true)
+            isPowerOfTen(denominator) -> pronouncePositive(denominator.toLong(), true)
+            else -> {
+                val base = stripAcuteAccents(pronounceBeforeMultiplier(denominator.toLong()))
+                val stem = if (base.endsWith("a")) base.dropLast(1) else base
+                stem + "avo"
+            }
+        }
+        return if (plural) singular + "s" else singular
+    }
+
+    private fun isPowerOfTen(value: Int): Boolean {
+        if (value < 100) return false
+        var n = value
+        while (n % 10 == 0) {
+            n /= 10
+        }
+        return n == 1
+    }
+
+    private fun stripAcuteAccents(text: String): String {
+        return text
+            .replace('á', 'a')
+            .replace('é', 'e')
+            .replace('í', 'i')
+            .replace('ó', 'o')
+            .replace('ú', 'u')
+    }
+
     override fun pronounceNumber(number: Double, places: Int, shortScale: Boolean, scientific: Boolean, ordinal: Boolean): String {
         if (number == Double.POSITIVE_INFINITY) return "infinito"
         if (number == Double.NEGATIVE_INFINITY) return "menos infinito"
         if (java.lang.Double.isNaN(number)) return "no es un número"
 
-        if (scientific || abs(number) > 999999999999999934463.0) {
-            val scientificFormatted = String.format(Locale("es"), "%E", number)
+        if (scientific || abs(number) >= 9223372036854775808.0) {
+            val scientificFormatted = String.format(Locale.ENGLISH, "%E", number)
             val parts = scientificFormatted.split("E".toRegex(), limit = 2).toTypedArray()
             val power = parts[1].toInt().toDouble()
             if (power != 0.0) {
@@ -64,7 +84,7 @@ class SpanishFormatter : Formatter("config/es-es") {
                 return String.format(
                     "%s por diez a la %s",
                     pronounceNumber(n, places, shortScale, false, false),
-                    pronounceNumber(power, places, shortScale, false, true) // exponent as ordinal
+                    pronounceNumber(power, places, shortScale, false, false)
                 )
             }
         }
@@ -86,7 +106,7 @@ class SpanishFormatter : Formatter("config/es-es") {
             if (result.toString() == "menos " || result.isEmpty()) result.append("cero")
             // Spanish context: "coma" is the standard decimal separator
             result.append(" coma")
-            val fractionalPart = String.format("%." + realPlaces + "f", varNumber % 1)
+            val fractionalPart = String.format(Locale.ENGLISH, "%." + realPlaces + "f", varNumber % 1)
             for (i in 2 until fractionalPart.length) {
                 result.append(" ")
                 result.append(NUMBER_NAMES[(fractionalPart[i].code - '0'.code).toLong()])
@@ -182,58 +202,86 @@ class SpanishFormatter : Formatter("config/es-es") {
 
     override fun niceTime(time: LocalTime, speech: Boolean, use24Hour: Boolean, showAmPm: Boolean): String {
         if (speech) {
-            if (time.hour == 0 && time.minute == 0) return "medianoche"
-            if (time.hour == 12 && time.minute == 0) return "mediodía"
-            
             val result = StringBuilder()
-            // Spanish context: hours use 1-12 cycle for speech, not 0-23.
-            val hourForSpeech = if (use24Hour) time.hour else (if (time.hour % 12 == 0) 12 else time.hour % 12)
-
-            if (time.minute == 45 && !use24Hour) {
-                // Spanish context: "menos cuarto" refers to the next hour. "Son las dos menos cuarto" is 1:45.
-                val nextHour = (hourForSpeech % 12) + 1
-                result.append(getHourName(nextHour, true)).append(" menos cuarto")
+            if (use24Hour) {
+                result.append(getHourName(time.hour))
+                appendMinuteSuffix(result, time.minute)
             } else {
-                result.append(getHourName(hourForSpeech, false))
-                when (time.minute) {
-                    0 -> result.append(" en punto")
-                    15 -> result.append(" y cuarto")
-                    30 -> result.append(" y media")
-                    else -> result.append(" y ").append(pronouncePositive(time.minute.toLong(), false))
-                }
-            }
+                if (time.hour == 0 && time.minute == 0) return "medianoche"
+                if (time.hour == 12 && time.minute == 0) return "mediodía"
 
-            if (showAmPm && !use24Hour) {
-                when {
-                    time.hour < 6 -> result.append(" de la madrugada")
-                    time.hour < 12 -> result.append(" de la mañana")
-                    time.hour < 20 -> result.append(" de la tarde")
-                    else -> result.append(" de la noche")
+                val hour12 = if (time.hour % 12 == 0) 12 else time.hour % 12
+                if (time.minute == 45) {
+                    val nextHour = (hour12 % 12) + 1
+                    result.append(getHourName(nextHour)).append(" menos cuarto")
+                } else {
+                    result.append(getHourName(hour12))
+                    appendMinuteSuffix(result, time.minute)
+                }
+
+                if (showAmPm) {
+                    when {
+                        time.hour < 6 -> result.append(" de la madrugada")
+                        time.hour < 12 -> result.append(" de la mañana")
+                        time.hour < 20 -> result.append(" de la tarde")
+                        else -> result.append(" de la noche")
+                    }
                 }
             }
             return result.toString()
         } else {
-            val pattern = if (use24Hour) "HH:mm" else if (showAmPm) "h:mm a" else "h:mm"
-            return time.format(DateTimeFormatter.ofPattern(pattern, Locale("es", "ES")))
+            if (use24Hour) {
+                return time.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH))
+            } else {
+                val result = time.format(
+                    DateTimeFormatter.ofPattern(
+                        if (showAmPm) "K:mm a" else "K:mm",
+                        Locale.ENGLISH
+                    )
+                )
+                return if (result.startsWith("0:")) {
+                    "12:" + result.substring(2)
+                } else {
+                    result
+                }
+            }
         }
     }
 
-    private fun getHourName(hour: Int, isForNextHour: Boolean): String {
-        // Spanish context: "la una" (one o'clock) is feminine singular.
-        // All other hours are feminine plural: "las dos", "las tres", etc.
-        val normalizedHour = if (hour == 0) 12 else hour
-        return if (normalizedHour == 1) {
-             "la una"
-        } else {
-            "las " + pronouncePositive(normalizedHour.toLong(), false)
+    private fun appendMinuteSuffix(result: StringBuilder, minute: Int) {
+        when (minute) {
+            0 -> result.append(" en punto")
+            15 -> result.append(" y cuarto")
+            30 -> result.append(" y media")
+            else -> result.append(" y ").append(pronouncePositive(minute.toLong(), false))
         }
     }
-    
-    // "pronounceNumberDuration" is a simplification for contexts where gender doesn't matter,
-    // like "un minuto", but "una hora". The base "pronouncePositive" is more versatile.
+
+    private fun getHourName(hour: Int): String {
+        return when (hour) {
+            0 -> "las cero"
+            1 -> "la una"
+            21 -> "las veintiuna"
+            else -> "las " + pronouncePositive(hour.toLong(), false)
+        }
+    }
+
     override fun pronounceNumberDuration(number: Long): String {
-        if (number == 1L) return "un"
-        return pronouncePositive(number, false)
+        return pronounceBeforeMultiplier(number)
+    }
+
+    override fun pronounceNumberDuration(number: Long, unit: ChronoUnit): String {
+        if (unit == ChronoUnit.HOURS) {
+            val base = pronouncePositive(number, false)
+            return when {
+                base == "uno" -> "una"
+                base == "veintiuno" -> "veintiuna"
+                base.endsWith(" veintiuno") -> base.dropLast(9) + "veintiuna"
+                base.endsWith(" uno") -> base.dropLast(1) + "a"
+                else -> base
+            }
+        }
+        return pronounceNumberDuration(number)
     }
 
     companion object {
@@ -258,7 +306,7 @@ class SpanishFormatter : Formatter("config/es-es") {
             6L to "sexto", 7L to "séptimo", 8L to "octavo", 9L to "noveno", 10L to "décimo",
             11L to "undécimo", 12L to "duodécimo", 13L to "decimotercero", 14L to "decimocuarto",
             15L to "decimoquinto", 16L to "decimosexto", 17L to "decimoséptimo",
-            18L to "decimooctavo", 19L to "decimonoveno"
+            18L to "decimoctavo", 19L to "decimonoveno"
         )
         private val ORDINAL_TENS = mapOf(
             20L to "vigésimo", 30L to "trigésimo", 40L to "cuadragésimo", 50L to "quincuagésimo",

@@ -47,7 +47,7 @@ public class PronounceNumberTest {
         // NOTE (ES): Decimal separator is "coma".
         assertEquals("cero coma cero cinco", pf.pronounceNumber(0.05).get());
         assertEquals("menos cero coma cero cinco", pf.pronounceNumber(-0.05).get());
-        assertEquals("uno coma dos tres cuatro", pf.pronounceNumber(1.234).get());
+        assertEquals("uno coma dos tres", pf.pronounceNumber(1.234).get());
         assertEquals("veintiuno coma dos seis cuatro", pf.pronounceNumber(21.264).places(5).get());
         assertEquals("veintiuno coma dos seis cuatro", pf.pronounceNumber(21.264).places(4).get());
         assertEquals("veintiuno coma dos seis cuatro", pf.pronounceNumber(21.264).places(3).get());
@@ -109,12 +109,21 @@ public class PronounceNumberTest {
                 pf.pronounceNumber(299492458).scientific(T).get());
         assertEquals("uno coma seis siete dos por diez a la menos veintisiete",
                 pf.pronounceNumber(1.672e-27).scientific(T).places(3).get());
+        assertEquals("dos coma nueve cinco por diez a la veinticuatro",
+                pf.pronounceNumber(2.9489e24).get());
     }
 
     @Test
     public void largeNumbers() {
         // NOTE (ES): Spanish uses the long scale exclusively. Short scale tests are not applicable.
         // millardo = 10^9, billón = 10^12, trillón = 10^18.
+        assertEquals("veintiún mil", pf.pronounceNumber(21_000).get());
+        assertEquals("treinta y un mil", pf.pronounceNumber(31_000).get());
+        assertEquals("ciento veintiún mil", pf.pronounceNumber(121_000).get());
+        assertEquals("veintiún millones", pf.pronounceNumber(21_000_000).get());
+        assertEquals("mil millones", pf.pronounceNumber(1_000_000_000.0).get());
+        assertEquals("un billón", pf.pronounceNumber(1_000_000_000_000.0).get());
+        assertEquals("un trillón", pf.pronounceNumber(1_000_000_000_000_000_000.0).get());
         assertEquals("un millón mil ochocientos noventa y dos", pf.pronounceNumber(1001892).get());
         assertEquals("doscientos noventa y nueve millones setecientos noventa y dos mil cuatrocientos cincuenta y ocho", pf.pronounceNumber(299792458).get());
         assertEquals("menos cien mil doscientos dos millones ciento treinta y tres mil cuatrocientos cuarenta", pf.pronounceNumber(-100202133440.0).get());
@@ -128,14 +137,16 @@ public class PronounceNumberTest {
         assertEquals("primero", pf.pronounceNumber(1).ordinal(T).get());
         assertEquals("décimo", pf.pronounceNumber(10).ordinal(T).get());
         assertEquals("decimoquinto", pf.pronounceNumber(15).ordinal(T).get());
+        assertEquals("decimoctavo", pf.pronounceNumber(18).ordinal(T).get());
         assertEquals("vigésimo", pf.pronounceNumber(20).ordinal(T).get());
-        assertEquals("vigesimoséptimo", pf.pronounceNumber(27).ordinal(T).get());
+        assertEquals("vigésimo séptimo", pf.pronounceNumber(27).ordinal(T).get());
         assertEquals("trigésimo", pf.pronounceNumber(30).ordinal(T).get());
         assertEquals("trigésimo tercero", pf.pronounceNumber(33).ordinal(T).get());
         assertEquals("centésimo", pf.pronounceNumber(100).ordinal(T).get());
         assertEquals("centésimo décimo", pf.pronounceNumber(110).ordinal(T).get());
+        assertEquals("ducentésimo", pf.pronounceNumber(200).ordinal(T).get());
         assertEquals("milésimo", pf.pronounceNumber(1000).ordinal(T).get());
-        assertEquals("diezmilésimo", pf.pronounceNumber(10000).ordinal(T).get());
+        assertEquals("diez milésimo", pf.pronounceNumber(10000).ordinal(T).get());
         assertEquals("millonésimo", pf.pronounceNumber(1000000).ordinal(T).get());
         // NOTE (ES): Decimal numbers are not pronounced as ordinals. The base number is made ordinal.
         assertEquals("tercero", pf.pronounceNumber(2.78).places(0).ordinal(T).get());

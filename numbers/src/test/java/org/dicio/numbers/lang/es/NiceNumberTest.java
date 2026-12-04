@@ -21,12 +21,18 @@ public class NiceNumberTest {
 
     @Test
     public void speech() {
-        assertEquals("treinta y cuatro y medio", pf.niceNumber(34.5).get());
+        assertEquals("un medio", pf.niceNumber(0.5).get());
+        assertEquals("un tercio", pf.niceNumber(1.0 / 3).get());
+        assertEquals("dos tercios", pf.niceNumber(2.0 / 3).get());
+        assertEquals("un cuarto", pf.niceNumber(0.25).get());
+        assertEquals("uno y un medio", pf.niceNumber(1.5).get());
+        assertEquals("uno y un tercio", pf.niceNumber(1.0 + 1.0 / 3).get());
+        assertEquals("treinta y cuatro y un medio", pf.niceNumber(34.5).get());
         assertEquals("menos dieciocho y tres quintos", pf.niceNumber(-18.6).get());
-        assertEquals("noventa y ocho y dieciocho diecinueve", pf.niceNumber(98.947368421).get());
-        assertEquals("menos cinco y seis undécimas", pf.niceNumber(-5.5454545).get());
+        assertEquals("noventa y ocho y dieciocho diecinueveavos", pf.niceNumber(98.947368421).get());
+        assertEquals("menos cinco y seis onceavos", pf.niceNumber(-5.5454545).get());
         assertEquals("siete novenos", pf.niceNumber(7.0 / 9).get());
-        assertEquals("menos dos decimoséptimos", pf.niceNumber(-2.0 / 17).get());
+        assertEquals("menos dos diecisieteavos", pf.niceNumber(-2.0 / 17).get());
         assertEquals("cuatrocientos sesenta y cinco", pf.niceNumber(465).get());
         assertEquals("menos noventa y uno", pf.niceNumber(-91).get());
         assertEquals("cero", pf.niceNumber(0).get());
@@ -47,16 +53,19 @@ public class NiceNumberTest {
 
     @Test
     public void customDenominators() {
-        assertEquals("menos cuatro y cuatro décimas", pf.niceNumber(-4.4).denominators(Arrays.asList(2, 3, 4, 6, 7, 8, 9, 10, 11)).get());
+        assertEquals("menos cuatro y cuatro décimos", pf.niceNumber(-4.4).denominators(Arrays.asList(2, 3, 4, 6, 7, 8, 9, 10, 11)).get());
         assertEquals("-64 6/12", pf.niceNumber(-64.5).speech(F).denominators(Collections.singletonList(12)).get());
-        assertEquals("menos tres y quinientas mil millonésimas", pf.niceNumber(-3.5).denominators(Arrays.asList(1000000, 2000000)).get());
+        assertEquals("un doceavo", pf.niceNumber(1.0 / 12).denominators(Collections.singletonList(12)).get());
+        assertEquals("un centésimo", pf.niceNumber(0.01).denominators(Collections.singletonList(100)).get());
+        assertEquals("once milésimos", pf.niceNumber(0.011).denominators(Collections.singletonList(1000)).get());
+        assertEquals("menos tres y quinientos mil millonésimos", pf.niceNumber(-3.5).denominators(Arrays.asList(1000000, 2000000)).get());
         assertEquals("9 1000000/2000000", pf.niceNumber(9.5).speech(F).denominators(Arrays.asList(2000000, 1000000)).get());
-        assertEquals("cero punto ocho", pf.niceNumber(4.0 / 5).denominators(Arrays.asList(2, 3, 4)).get());
+        assertEquals("cero coma ocho", pf.niceNumber(4.0 / 5).denominators(Arrays.asList(2, 3, 4)).get());
     }
 
     @Test
     public void invalidFraction() {
-        assertEquals("un punto ochenta y cuatro", pf.niceNumber(1.837).get());
+        assertEquals("uno coma ocho cuatro", pf.niceNumber(1.837).get());
         assertEquals("menos treinta y ocho coma uno nueve", pf.niceNumber(-38.192).get());
         assertEquals("3829.48", pf.niceNumber(3829.47832).speech(F).get());
         assertEquals("-7.19", pf.niceNumber(-7.1928).speech(F).get());
