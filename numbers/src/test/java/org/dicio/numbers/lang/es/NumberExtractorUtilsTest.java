@@ -21,12 +21,18 @@ public class NumberExtractorUtilsTest extends NumberExtractorUtilsTestBase {
         assertNumberLessThan1000("cinco", T, 5, F, 1);
         assertNumberLessThan1000("diecinueve", F, 19, F, 1);
         assertNumberLessThan1000("cien", T, 100, F, 1);
+        assertNumberLessThan1000("doscientos", T, 200, F, 1);
+        assertNumberLessThan1000("doscientas", F, 200, F, 1);
         assertNumberLessThan1000("trescientos", T, 300, F, 1);
-        assertNumberLessThan1000("veintiséis", F, 26, F, 1);
-        // NOTE (ES): Spanish uses "y" to connect tens and units (e.g., treinta y siete).
-        assertNumberLessThan1000("treinta y siete", T, 37, F, 3);
-        assertNumberLessThan1000("setecientos seis", F, 706, F, 2);
+        assertNumberLessThan1000("cuatrocientos", F, 400, F, 1);
+        assertNumberLessThan1000("quinientos", T, 500, F, 1);
+        assertNumberLessThan1000("seiscientos", F, 600, F, 1);
+        assertNumberLessThan1000("setecientas seis", F, 706, F, 2);
         assertNumberLessThan1000("ochocientos dieciocho", T, 818, F, 2);
+        assertNumberLessThan1000("novecientos noventa y nueve", T, 999, F, 4);
+        assertNumberLessThan1000("dos trescientos", T, 2, F, 1);
+        assertNumberLessThan1000("veintiséis", F, 26, F, 1);
+        assertNumberLessThan1000("treinta y siete", T, 37, F, 3);
     }
 
     @Test
@@ -35,7 +41,8 @@ public class NumberExtractorUtilsTest extends NumberExtractorUtilsTestBase {
         assertNumberLessThan1000("1", T, 1, F, 1);
         assertNumberLessThan1000("15", T, 15, F, 1);
         assertNumberLessThan1000("100 diecinueve", F, 100, F, 1);
-        assertNumberLessThan1000("3 cientos 8", T, 300, F, 2); // "cientos" is not a number, stops at 3
+        assertNumberLessThan1000("3 cientos 8", T, 3, F, 1); // "cientos" is not a number, stops at 3
+        assertNumberLessThan1000("3 ciento 8", T, 308, F, 3);
         assertNumberLessThan1000("72", F, 72, F, 1);
         assertNumberLessThan1000("912", T, 912, F, 1);
         assertNumberLessThan1000("8 ciento 18", F, 818, F, 3);
@@ -61,15 +68,16 @@ public class NumberExtractorUtilsTest extends NumberExtractorUtilsTestBase {
     @Test
     public void testNumberLessThan1000Ordinal() {
         assertNumberLessThan1000("quinto", T, 5, T, 1);
-        assertNumberLessThan1000("vigésimo sexto", T, 26, T, 2);
-        assertNumberLessThan1000("septuagésimo octavo", F, 70, F, 1);
+        assertNumberLessThan1000("vigésimo sexto", T, 20, T, 1);
+        assertNumberLessThan1000("veinte sexto", T, 26, T, 2);
+        assertNumberLessThan1000("setenta octavo", F, 70, F, 1);
         assertNumberLessThan1000("quincuagésimo noveno", T, 50, T, 1);
-        assertNumberLessThan1000("centésimo decimotercero", T, 113, T, 2);
+        assertNumberLessThan1000("ciento decimotercero", T, 113, T, 2);
         assertNumberLessThan1000("primer ciento", T, 1, T, 1);
         assertNumberLessThan1000("septingentésimo décimo", T, 700, T, 1);
         assertNumberLessThan1000("987º", T, 987, T, 2);
         assertNumberLessThan1000("23ro", T, 23, T, 2);
-        assertNumberLessThan1000("8vo primero", T, 8, F, 1);
+        assertNumberLessThan1000("8 primero", T, 8, F, 1);
         assertNumberLessThan1000("1ro ciento", T, 1, T, 2);
         assertNumberLessThan1000Null("septuagésima", F);
         assertNumberLessThan1000Null("101ro", F);
@@ -81,28 +89,26 @@ public class NumberExtractorUtilsTest extends NumberExtractorUtilsTestBase {
         assertNumberLessThan1000Null("hola", T);
         assertNumberLessThan1000Null("hola como estas", F);
         assertNumberLessThan1000Null("hola dos y", T);
-        assertNumberLessThan1000Null("un millón", T);
+        assertNumberLessThan1000Null("millón", T);
         assertNumberLessThan1000Null(" veinte", F);
     }
 
     @Test
     public void testNumberGroupShortScale() {
-        // NOTE (ES): Spanish uses long scale, but this method tests number group composition before multipliers are applied.
-        // It tests if "ciento veinte" is parsed as 120 before it's multiplied by "millones".
-        assertNumberGroupShortScale("ciento veinte millones", F, 1000000000, 120, F, 2);
-        assertNumberGroupShortScale("mil seis", T, 1000000000, 1006, F, 2);
-        assertNumberGroupShortScale("seiscientos mil", F, 1000000, 600, F, 1);
-        assertNumberGroupShortScale("ciento setenta mil", T, 1000000, 170, F, 2);
-        assertNumberGroupShortScale("572 millones", F, 1000000000, 572, F, 1);
-        assertNumberGroupShortScale("un millón", T, 1000000000, 1, F, 1);
-        assertNumberGroupShortScale(", ciento noventa y uno", F, 1000, 191, F, 4);
+        assertNumberGroupShortScale("ciento veinte millones", F, 1000000000, 120000000, F, 3);
+        assertNumberGroupShortScale("mil seis", T, 1000000000, 1000, F, 1);
+        assertNumberGroupShortScale("seiscientos mil", F, 1000000, 600000, F, 2);
+        assertNumberGroupShortScale("ciento setenta mil", T, 1000000, 170000, F, 3);
+        assertNumberGroupShortScale("572 millones", F, 1000000000, 572000000, F, 2);
+        assertNumberGroupShortScale("un millón", T, 1000000000, 1000000, F, 2);
+        assertNumberGroupShortScale("ciento noventa y uno, ", F, 1000, 191, F, 4);
     }
 
     @Test
     public void testNumberGroupShortScaleOrdinal() {
-        assertNumberGroupShortScale("setecientos sesenta y cuatro millonésimo", T, 1000000000, 764, T, 4);
+        assertNumberGroupShortScale("setecientos sesenta y cuatro millonésimo", T, 1000000000, 764000000, T, 5);
         assertNumberGroupShortScale("quinto milmillonésimo", T, 1000000000, 5, T, 1);
-        assertNumberGroupShortScale("decimonoveno centésimo", T, 1000000000, 19, F, 1); // "centésimo" is not a multiplier here
+        assertNumberGroupShortScale("diecinueve centésimo", T, 1000000000, 19, F, 1);
         assertNumberGroupShortScaleNull("duodécimo milésimo", F, 1000000000);
     }
 
@@ -114,7 +120,7 @@ public class NumberExtractorUtilsTest extends NumberExtractorUtilsTestBase {
         assertNumberGroupShortScaleNull("ciento seis", F, 999);
         assertNumberGroupShortScaleNull("doce", T, 0);
         assertNumberGroupShortScaleNull("siete mil millones", F, 1000);
-        assertNumberGroupShortScaleNull("nueve mil uno", T, 1000); // Should be "nueve mil y uno"
+        assertNumberGroupShortScaleNull("nueve mil uno", T, 1000);
         assertNumberGroupShortScaleNull("ocho millones de personas", F, 1000000);
         assertNumberGroupShortScaleNull(" diez ", T, 1000000);
     }

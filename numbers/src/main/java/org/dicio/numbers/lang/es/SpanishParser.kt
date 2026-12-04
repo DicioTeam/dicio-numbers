@@ -11,15 +11,16 @@ class SpanishParser : Parser("config/es-es") {
     override fun extractNumber(
         tokenStream: TokenStream,
         shortScale: Boolean,
-        preferOrdinal: Boolean
+        preferOrdinal: Boolean,
+        integerOnly: Boolean
     ): () -> Number? {
         // Spanish uses the long scale exclusively for number names.
         // The shortScale parameter is ignored for pronunciation but passed for API consistency.
         val numberExtractor = SpanishNumberExtractor(tokenStream)
-        return if (preferOrdinal) {
-            numberExtractor::numberPreferOrdinal
-        } else {
-            numberExtractor::numberPreferFraction
+        return when {
+            integerOnly -> numberExtractor::numberMustBeInteger
+            preferOrdinal -> numberExtractor::numberPreferOrdinal
+            else -> numberExtractor::numberPreferFraction
         }
     }
 

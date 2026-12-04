@@ -97,19 +97,86 @@ class SpanishFormatter : Formatter("config/es-es") {
 
     private fun pronouncePositive(n: Long, ordinal: Boolean): String {
         if (ordinal) {
+            if (n == 0L) return "cero"
             ORDINAL_NAMES[n]?.let { return it }
-            // Logic to build compound ordinals can be added here if needed
-        } else {
-            NUMBER_NAMES[n]?.let { return it }
+            return when {
+                n >= 1_000_000_000_000_000_000L -> pronounceScaleOrdinal(n, 1_000_000_000_000_000_000L, "trillonésimo")
+                n >= 1_000_000_000_000L -> pronounceScaleOrdinal(n, 1_000_000_000_000L, "billonésimo")
+                n >= 1_000_000L -> pronounceScaleOrdinal(n, 1_000_000L, "millonésimo")
+                n >= 1000L -> pronounceScaleOrdinal(n, 1000L, "milésimo")
+                n >= 100L -> buildString {
+                    append(ORDINAL_HUNDREDS[n / 100 * 100])
+                    val rem = n % 100
+                    if (rem > 0) append(" ").append(pronouncePositive(rem, true))
+                }
+                else -> buildString {
+                    append(ORDINAL_TENS[n / 10 * 10])
+                    val rem = n % 10
+                    if (rem > 0) append(" ").append(pronouncePositive(rem, true))
+                }
+            }
         }
-        
+
+        NUMBER_NAMES[n]?.let { return it }
         return when {
-            n >= 1_000_000_000_000 -> buildString { val base = if (n / 1_000_000_000_000 == 1L) "" else pronouncePositive(n / 1_000_000_000_000, false) + " "; append(base); append("billones"); val rem = n % 1_000_000_000_000; if (rem > 0) append(" ").append(pronouncePositive(rem, false)) }
-            n >= 1_000_000 -> buildString { val base = if (n / 1_000_000 == 1L) "un" else pronouncePositive(n / 1_000_000, false); append(base); append(" millones"); val rem = n % 1_000_000; if (rem > 0) append(" ").append(pronouncePositive(rem, false)) }
-            n >= 1000 -> buildString { if (n / 1000 > 1) append(pronouncePositive(n / 1000, false)); append(" mil"); val rem = n % 1000; if (rem > 0) append(" ").append(pronouncePositive(rem, false)) }
-            n >= 100 -> buildString { append(HUNDRED_NAMES[n / 100 * 100]); val rem = n % 100; if (rem > 0) append(" ").append(pronouncePositive(rem, false)) }
-            n >= 30 -> buildString { append(NUMBER_NAMES[n / 10 * 10]); val rem = n % 10; if (rem > 0) append(" y ").append(pronouncePositive(rem, false)) }
-            else -> "" // Should be unreachable given the initial checks
+            n >= 1_000_000_000_000_000_000L -> pronounceScaleCardinal(n, 1_000_000_000_000_000_000L, "trillón", "trillones")
+            n >= 1_000_000_000_000L -> pronounceScaleCardinal(n, 1_000_000_000_000L, "billón", "billones")
+            n >= 1_000_000L -> pronounceScaleCardinal(n, 1_000_000L, "millón", "millones")
+            n >= 1000L -> buildString {
+                val q = n / 1000L
+                if (q == 1L) {
+                    append("mil")
+                } else {
+                    append(pronounceBeforeMultiplier(q)).append(" mil")
+                }
+                val rem = n % 1000L
+                if (rem > 0) append(" ").append(pronouncePositive(rem, false))
+            }
+            n >= 100L -> buildString {
+                append(HUNDRED_NAMES[n / 100 * 100])
+                val rem = n % 100
+                if (rem > 0) append(" ").append(pronouncePositive(rem, false))
+            }
+            n >= 30L -> buildString {
+                append(NUMBER_NAMES[n / 10 * 10])
+                val rem = n % 10
+                if (rem > 0) append(" y ").append(pronouncePositive(rem, false))
+            }
+            else -> ""
+        }
+    }
+
+    private fun pronounceScaleCardinal(n: Long, scale: Long, singular: String, plural: String): String {
+        val q = n / scale
+        val rem = n % scale
+        return buildString {
+            if (q == 1L) {
+                append("un ").append(singular)
+            } else {
+                append(pronounceBeforeMultiplier(q)).append(" ").append(plural)
+            }
+            if (rem > 0) append(" ").append(pronouncePositive(rem, false))
+        }
+    }
+
+    private fun pronounceScaleOrdinal(n: Long, scale: Long, ordinalSuffix: String): String {
+        val q = n / scale
+        val rem = n % scale
+        return if (rem == 0L) {
+            if (q == 1L) ordinalSuffix else "${pronounceBeforeMultiplier(q)} $ordinalSuffix"
+        } else {
+            "${pronouncePositive(n - rem, false)} ${pronouncePositive(rem, true)}"
+        }
+    }
+
+    private fun pronounceBeforeMultiplier(q: Long): String {
+        val base = pronouncePositive(q, false)
+        return when {
+            base == "uno" -> "un"
+            base == "veintiuno" -> "veintiún"
+            base.endsWith(" veintiuno") -> base.dropLast(9) + "veintiún"
+            base.endsWith(" uno") -> base.dropLast(1)
+            else -> base
         }
     }
 
@@ -151,12 +218,6 @@ class SpanishFormatter : Formatter("config/es-es") {
         }
     }
 
-    override fun niceDateTime(dateTime: LocalDateTime, speech: Boolean, use24Hour: Boolean, showAmPm: Boolean): String {
-        return super.niceDateTime(dateTime, speech, use24Hour, showAmPm)
-            .replace("a las mediodía", "al mediodía")
-            .replace("a las medianoche", "a la medianoche")
-    }
-    
     private fun getHourName(hour: Int, isForNextHour: Boolean): String {
         // Spanish context: "la una" (one o'clock) is feminine singular.
         // All other hours are feminine plural: "las dos", "las tres", etc.
@@ -191,11 +252,22 @@ class SpanishFormatter : Formatter("config/es-es") {
             100L to "ciento", 200L to "doscientos", 300L to "trescientos", 400L to "cuatrocientos", 500L to "quinientos",
             600L to "seiscientos", 700L to "setecientos", 800L to "ochocientos", 900L to "novecientos"
         )
-        // Includes common ordinals.
+        // Includes ordinals 1..19, tens 20..90, and hundreds 100..900.
         private val ORDINAL_NAMES = mapOf(
             1L to "primero", 2L to "segundo", 3L to "tercero", 4L to "cuarto", 5L to "quinto",
             6L to "sexto", 7L to "séptimo", 8L to "octavo", 9L to "noveno", 10L to "décimo",
-            11L to "undécimo", 12L to "duodécimo"
+            11L to "undécimo", 12L to "duodécimo", 13L to "decimotercero", 14L to "decimocuarto",
+            15L to "decimoquinto", 16L to "decimosexto", 17L to "decimoséptimo",
+            18L to "decimooctavo", 19L to "decimonoveno"
+        )
+        private val ORDINAL_TENS = mapOf(
+            20L to "vigésimo", 30L to "trigésimo", 40L to "cuadragésimo", 50L to "quincuagésimo",
+            60L to "sexagésimo", 70L to "septuagésimo", 80L to "octogésimo", 90L to "nonagésimo"
+        )
+        private val ORDINAL_HUNDREDS = mapOf(
+            100L to "centésimo", 200L to "ducentésimo", 300L to "tricentésimo",
+            400L to "cuadringentésimo", 500L to "quingentésimo", 600L to "sexcentésimo",
+            700L to "septingentésimo", 800L to "octingentésimo", 900L to "noningentésimo"
         )
     }
 }

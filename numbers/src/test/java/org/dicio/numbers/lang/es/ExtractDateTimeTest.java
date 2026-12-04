@@ -202,10 +202,10 @@ public class ExtractDateTimeTest extends WithTokenizerTestBase {
     public void testNumberParserExtractDateTime() {
         // NOTE (ES): This tests the top-level ParserFormatter class.
         final ParserFormatter npf = new ParserFormatter(null, new SpanishParser());
-        assertNull(npf.extractDateTime("hola cómo estás").getFirst());
+        assertNull(npf.extractDateTime("hola cómo estás").parseFirst());
         assertEquals(NOW.minusDays(30).withHour(14).withMinute(39).withSecond(0).withNano(0),
-                npf.extractDateTime("2:39 p.m. hace treinta días").now(NOW).getFirst());
+                npf.extractDateTime("2:39 p.m. hace treinta días").now(NOW).parseFirst());
         assertEquals(NOW.plusMinutes(3).plusSeconds(46),
-                npf.extractDateTime("dentro de tres minutos y cuarenta y seis segundos").now(NOW).getFirst());
+                npf.extractDateTime("dentro de tres minutos y cuarenta y seis segundos").now(NOW).parseFirst());
     }
 }
