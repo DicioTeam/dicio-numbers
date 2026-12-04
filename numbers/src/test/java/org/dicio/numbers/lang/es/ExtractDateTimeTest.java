@@ -382,6 +382,11 @@ public class ExtractDateTimeTest extends WithTokenizerTestBase {
         assertTimeWithAmpm("la una menos cuarto de la madrugada", LocalTime.of(0, 45, 0), 7);
         assertTimeWithAmpm("un cuarto para las seis de la tarde", LocalTime.of(17, 45, 0), 8);
         assertTimeWithAmpm("las veinticuatro de la noche",    LocalTime.of(0,  0,  0),  5);
+        assertTimeWithAmpm("Por la mañana",                   LocalTime.of(9,  0,  0),  3);
+        assertTimeWithAmpm("Por la tarde",                    LocalTime.of(15, 0,  0),  3);
+        assertTimeWithAmpm("A la medianoche",                 LocalTime.of(0,  0,  0),  3);
+        assertTimeWithAmpm("por la tarde a la una menos cuarto", LocalTime.of(12, 45, 0), 8);
+        assertTimeWithAmpm("por la tarde un cuarto para la una", LocalTime.of(12, 45, 0), 8);
     }
 
     @Test

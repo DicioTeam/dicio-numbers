@@ -300,7 +300,7 @@ class SpanishFormatter : Formatter("config/es-es") {
             100L to "ciento", 200L to "doscientos", 300L to "trescientos", 400L to "cuatrocientos", 500L to "quinientos",
             600L to "seiscientos", 700L to "setecientos", 800L to "ochocientos", 900L to "novecientos"
         )
-        // Includes ordinals 1..19, tens 20..90, and hundreds 100..900.
+        // Includes ordinals 1..19.
         private val ORDINAL_NAMES = mapOf(
             1L to "primero", 2L to "segundo", 3L to "tercero", 4L to "cuarto", 5L to "quinto",
             6L to "sexto", 7L to "séptimo", 8L to "octavo", 9L to "noveno", 10L to "décimo",

@@ -87,13 +87,15 @@ class SpanishDateTimeExtractor internal constructor(
     fun timeWithAmpm(): LocalTime? {
         val timeAndBorrow = timeWithBorrow()
         var time = timeAndBorrow?.first
-        val borrowedFromOne = timeAndBorrow?.second ?: false
+        var borrowedFromOne = timeAndBorrow?.second ?: false
         val pm: Boolean?
         var isNight = false
         if (time == null) {
             // if there is no time, maybe there is a moment of day (not am/pm though) preceding?
             val momentOfDay = momentOfDay() ?: return null
-            time = ts.tryOrSkipDateTimeIgnore(true) { this.time() }
+            val precededTimeAndBorrow = ts.tryOrSkipDateTimeIgnore(true) { this.timeWithBorrow() }
+            time = precededTimeAndBorrow?.first
+            borrowedFromOne = precededTimeAndBorrow?.second ?: false
             if (time == null) {
                 // found moment of day without a specific time
                 return LocalTime.of(momentOfDay, 0)
@@ -376,9 +378,9 @@ class SpanishDateTimeExtractor internal constructor(
                 relativeIndicator = if (ts[0].hasCategory("negative")) -1 else 1
                 ts.movePositionForwardBy(ts.indexOfWithoutCategory("date_time_ignore", 1))
             } else {
-                val prep = ts[0].value
+                val isAOrPor = ts[0].isValue("a") || ts[0].isValue("por")
                 ts.movePositionForwardBy(1)
-                if ((prep == "a" || prep == "por")
+                if (isAOrPor
                     && (ts[0].isValue("el") || ts[0].isValue("la") || ts[0].isValue("los") || ts[0].isValue("las"))
                 ) {
                     ts.movePositionForwardBy(1)
