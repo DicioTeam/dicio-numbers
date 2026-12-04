@@ -174,20 +174,27 @@
     {
       "categories": [
         "date_time_ignore",
-        "pre_hour",
         "pre_special_hour"
       ],
       "values": [
         "el",
-        "la",
         "los",
-        "las",
         "al"
       ]
     },
     {
       "categories": [
         "date_time_ignore",
+        "pre_hour",
+        "pre_special_hour"
+      ],
+      "values": [
+        "la",
+        "las"
+      ]
+    },
+    {
+      "categories": [
         "pre_hour",
         "pre_special_hour",
         "bcad_before",
@@ -238,7 +245,6 @@
     {
       "categories": [
         "date_time_ignore",
-        "pre_special_hour",
         "pre_relative_indicator",
         "positive"
       ],
@@ -990,8 +996,10 @@
         "viernes": 4,
         "vie": 4,
         "sabado": 5,
+        "sabados": 5,
         "sab": 5,
         "domingo": 6,
+        "domingos": 6,
         "dom": 6
       }
     },

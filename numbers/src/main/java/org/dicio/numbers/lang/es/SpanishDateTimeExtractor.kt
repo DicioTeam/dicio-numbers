@@ -85,8 +85,11 @@ class SpanishDateTimeExtractor internal constructor(
     }
 
     fun timeWithAmpm(): LocalTime? {
-        var time = time()
+        val timeAndBorrow = timeWithBorrow()
+        var time = timeAndBorrow?.first
+        val borrowedFromOne = timeAndBorrow?.second ?: false
         val pm: Boolean?
+        var isNight = false
         if (time == null) {
             // if there is no time, maybe there is a moment of day (not am/pm though) preceding?
             val momentOfDay = momentOfDay() ?: return null
@@ -97,21 +100,38 @@ class SpanishDateTimeExtractor internal constructor(
             } else {
                 // use moment of day before time to determine am/pm
                 pm = DateTimeExtractorUtils.isMomentOfDayPm(momentOfDay)
+                isNight = (momentOfDay == 21)
             }
         } else {
             // found a time, now look for am/pm or a moment of day
-            pm = ts.tryOrSkipDateTimeIgnore(true) {
-                Utils.firstNotNull(
-                    dateTimeExtractor::ampm,
-                    { momentOfDay()?.let(DateTimeExtractorUtils::isMomentOfDayPm) }
-                )
+            var matchedPm: Boolean? = null
+            val found = ts.tryOrSkipDateTimeIgnore(true) {
+                val ampmVal = dateTimeExtractor.ampm()
+                if (ampmVal != null) {
+                    matchedPm = ampmVal
+                    true
+                } else {
+                    val mod = momentOfDay()
+                    if (mod != null) {
+                        matchedPm = DateTimeExtractorUtils.isMomentOfDayPm(mod)
+                        isNight = (mod == 21)
+                        true
+                    } else {
+                        null
+                    }
+                }
             }
+            pm = if (found != null) matchedPm else null
         }
 
-        if (time.hour != 0 && pm != null) {
-            // AM/PM should not do anything after 0 (e.g. 0pm)
-            if (!pm && time.hour == 12) {
-                // Spanish context: 12 am is midnight
+        if (pm != null) {
+            if (time.hour == 0) {
+                if (borrowedFromOne && pm && !isNight) {
+                    // e.g. "la una menos cuarto de la tarde" -> 12:45
+                    time = time.withHour(12)
+                }
+            } else if ((!pm || isNight) && time.hour == 12) {
+                // "12 am", "doce de la noche", "doce de la madrugada" -> midnight (00:xx)
                 time = time.withHour(0)
             } else if (pm && !DateTimeExtractorUtils.isMomentOfDayPm(time.hour)) {
                 // time must be in the afternoon, but time is not already, correct it
@@ -121,98 +141,156 @@ class SpanishDateTimeExtractor internal constructor(
         return time
     }
 
-    fun time(): LocalTime? {
+    fun time(): LocalTime? = timeWithBorrow()?.first
+
+    private fun timeWithBorrow(): Pair<LocalTime, Boolean>? {
         val originalPosition = ts.position
-        val specialMinute = specialMinute() // e.g., "y cuarto", "menos cuarto"
+        val preSpecial = preSpecialMinute()
 
         val hour = Utils.firstNotNull(this::noonMidnightLike, this::hour)
         if (hour == null) {
             ts.position = originalPosition
             return null
         }
-        
-        if (specialMinute != null) {
-            // Logic for phrases like "seis menos cuarto" (quarter to six)
-            return if (specialMinute < 0) {
-                LocalTime.of((hour + 23) % 24, 60 + specialMinute)
-            } else {
-                // Logic for "seis y cuarto" (quarter past six) or "seis y media" (half past six)
-                LocalTime.of(hour, specialMinute)
-            }
+
+        if (preSpecial != null) {
+            return LocalTime.of(
+                (hour + DateTimeExtractorUtils.HOURS_IN_DAY - 1) % DateTimeExtractorUtils.HOURS_IN_DAY,
+                60 + preSpecial
+            ) to (hour == 1)
         }
-        
+
         var result = LocalTime.of(hour, 0)
 
         // Handle "en punto" (o'clock)
         if (ts[0].isValue("en") && ts[1].isValue("punto")) {
             ts.movePositionForwardBy(2)
-            return result
+            return result to false
+        }
+
+        val postSpecial = specialMinute()
+        if (postSpecial != null) {
+            return if (postSpecial < 0) {
+                LocalTime.of(
+                    (hour + DateTimeExtractorUtils.HOURS_IN_DAY - 1) % DateTimeExtractorUtils.HOURS_IN_DAY,
+                    60 + postSpecial
+                ) to (hour == 1)
+            } else {
+                LocalTime.of(hour, postSpecial) to false
+            }
         }
 
         val minute = ts.tryOrSkipDateTimeIgnore(true) { dateTimeExtractor.minute() }
-        if (minute == null) return result
-        
+        if (minute == null) return result to false
+
         result = result.withMinute(minute)
         val second = ts.tryOrSkipDateTimeIgnore(true) { dateTimeExtractor.second() }
-        
-        return second?.let { result.withSecond(it) } ?: result
+
+        return (second?.let { result.withSecond(it) } ?: result) to false
     }
 
     fun date(): LocalDate? {
         var result = now.toLocalDate()
 
-        val dayOfWeek = dateTimeExtractor.dayOfWeek()
-        val firstNum = ts.tryOrSkipDateTimeIgnore(dayOfWeek != null) { extractIntegerInRange(1, 31, true) }
+        val dayOfWeek = dayOfWeek()
+        val firstNum = ts.tryOrSkipDateTimeIgnore(
+            dayOfWeek != null
+        ) { extractIntegerInRange(1, 31, true) }
 
         if (firstNum == null && dayOfWeek != null) {
-            // e.g. "próximo martes" (next Tuesday)
             // TODO maybe enforce the date to be in the future?
             return result.plus((dayOfWeek - result.dayOfWeek.ordinal).toLong(), ChronoUnit.DAYS)
         }
 
-        val monthName = ts.tryOrSkipDateTimeIgnore(firstNum != null) { dateTimeExtractor.monthName() }
+        val monthName = ts.tryOrSkipDateTimeIgnore(
+            firstNum != null
+        ) { dateTimeExtractor.monthName() }
+
+        val targetMonth: Int
+        val targetDay: Int
         if (monthName == null) {
-            // Date format is likely number-based, e.g., 25/12/2023
-            result = if (firstNum == null) {
-                result.withDayOfMonth(1).withMonth(1)
+            if (firstNum == null) {
+                targetMonth = 1
+                targetDay = 1
             } else {
                 val secondNumMax = if (firstNum <= 12) 31 else 12
-                val secondNum = ts.tryOrSkipDateTimeIgnore(true) { extractIntegerInRange(1, secondNumMax, true) }
+                val secondNum = ts.tryOrSkipDateTimeIgnore(
+                    true
+                ) { extractIntegerInRange(1, secondNumMax, true) }
+
                 if (secondNum == null) {
                     return if (preferMonthBeforeDay && firstNum <= 12) {
-                        result.withDayOfMonth(1).withMonth(firstNum)
+                        result.withMonth(1).withDayOfMonth(1).withMonth(firstNum)
                     } else {
-                        result.withDayOfMonth(firstNum)
+                        val originalMonth = result.month.value // avoid withDayOfMonth failing on shorter months
+                        result.withMonth(1).withDayOfMonth(firstNum).withMonth(originalMonth)
                     }
                 } else {
-                    // Spanish standard is day-first (DD/MM), but we respect preferMonthBeforeDay
                     if ((preferMonthBeforeDay || secondNum > 12) && firstNum <= 12) {
-                        result.withDayOfMonth(secondNum).withMonth(firstNum)
+                        targetMonth = firstNum
+                        targetDay = secondNum
                     } else {
-                        result.withDayOfMonth(firstNum).withMonth(secondNum)
+                        targetMonth = secondNum
+                        targetDay = firstNum
                     }
                 }
             }
         } else {
-            // Date format includes a month name, e.g., "diciembre 25"
-            result = result.withMonth(monthName)
-            val dayNum = firstNum ?: ts.tryOrSkipDateTimeIgnore(true) { extractIntegerInRange(1, 31, true) }
-            result = dayNum?.let { result.withDayOfMonth(it) } ?: result.withDayOfMonth(1)
+            targetMonth = monthName
+            targetDay = if (firstNum == null) {
+                ts.tryOrSkipDateTimeIgnore(true) { extractIntegerInRange(1, 31, true) } ?: 1
+            } else {
+                firstNum
+            }
         }
         val dayOrMonthFound = firstNum != null || monthName != null
 
-        var bcad = ts.tryOrSkipDateTimeIgnore(dayOrMonthFound) { dateTimeExtractor.bcad() }
-        val year = ts.tryOrSkipDateTimeIgnore(dayOrMonthFound && bcad == null) { extractIntegerInRange(0, 999999999) }
+        val posBeforeYear = ts.position
+        var bcad = ts.tryOrSkipDateTimeIgnore(dayOrMonthFound) { this.bcad() }
+        val year = ts.tryOrSkipDateTimeIgnore(
+            dayOrMonthFound && bcad == null
+        ) { extractIntegerInRange(0, 999999999) }
 
         if (year == null) {
-            return if (dayOrMonthFound) result else null
+            ts.position = posBeforeYear
+            return if (dayOrMonthFound) {
+                result.withMonth(1).withDayOfMonth(targetDay).withMonth(targetMonth)
+            } else {
+                null
+            }
         }
 
         if (bcad == null) {
-            bcad = dateTimeExtractor.bcad()
+            bcad = this.bcad()
         }
-        // Spanish linguistics: "a.C." (antes de Cristo) means Before Christ.
-        return result.withYear(year * (if (bcad == null || bcad) 1 else -1))
+        // Apply year before month/day so leap-year dates like "30 de febrero de 2024" coerce to Feb 29,
+        // while still setting month=1 before day so DateTimeException is never thrown.
+        return result
+            .withYear(year * (if (bcad == null || bcad) 1 else -1))
+            .withMonth(1)
+            .withDayOfMonth(targetDay)
+            .withMonth(targetMonth)
+    }
+
+    fun bcad(): Boolean? {
+        val bcad = dateTimeExtractor.bcad()
+        if (bcad != null) {
+            return bcad
+        }
+        val originalPosition = ts.position
+        val result = if (ts[0].hasCategory("bcad_before")) {
+            false
+        } else if (ts[0].hasCategory("bcad_after")) {
+            true
+        } else {
+            return null
+        }
+        if (ts[1].isValue("de") && ts[2].hasCategory("bcad_identifier")) {
+            ts.movePositionForwardBy(3)
+            return result
+        }
+        ts.position = originalPosition
+        return null
     }
 
     fun dayOfWeek(): Int? {
@@ -226,24 +304,60 @@ class SpanishDateTimeExtractor internal constructor(
         }
     }
 
+    fun preSpecialMinute(): Int? {
+        val originalPosition = ts.position
+        val minutes: Int = if (ts[0].isValue("cuarto")) {
+            ts.movePositionForwardBy(1)
+            15
+        } else {
+            val number = numberExtractor.numberNoOrdinal()
+            if (number != null && number.isDecimal && number.decimalValue() > 0.0 && number.decimalValue() < 1.0) {
+                Utils.roundToInt(number.decimalValue() * 60)
+            } else if (number != null && number.isInteger && number.integerValue() in 1..59) {
+                if (ts[0].asDurationToken?.durationCategory == "1 MINUTES") {
+                    ts.movePositionForwardBy(1)
+                }
+                number.integerValue().toInt()
+            } else {
+                ts.position = originalPosition
+                return null
+            }
+        }
+
+        if (ts[0].hasCategory("special_minute_before")) {
+            ts.movePositionForwardBy(1)
+            return -minutes
+        }
+
+        ts.position = originalPosition
+        return null
+    }
+
     fun specialMinute(): Int? {
-        // Spanish context: handles "y cuarto" (15), "y media" (30), "menos cuarto" (-15).
         val originalPosition = ts.position
 
         val isMinus = ts[0].isValue("menos")
         val isPlus = ts[0].isValue("y") || ts[0].isValue("con")
+        if (isMinus || isPlus) {
+            ts.movePositionForwardBy(1)
+        }
 
-        // Look for 'cuarto' or 'media'
-        val keywordIndex = if (isMinus || isPlus) 1 else 0
-        if (ts[keywordIndex].isValue("cuarto")) {
-            ts.movePositionForwardBy(keywordIndex + 1)
+        if (ts[0].isValue("cuarto")) {
+            ts.movePositionForwardBy(1)
             return if (isMinus) -15 else 15
         }
-        if (ts[keywordIndex].isValue("media")) {
-            ts.movePositionForwardBy(keywordIndex + 1)
-            return if (isMinus) -30 else 30 // "menos media" is unusual for non-native speakers but possible
+
+        val number = numberExtractor.numberNoOrdinal()
+        if (number != null && number.isDecimal && number.decimalValue() > 0.0 && number.decimalValue() < 1.0) {
+            val mins = Utils.roundToInt(number.decimalValue() * 60)
+            return if (isMinus) -mins else mins
+        } else if (isMinus && number != null && number.isInteger && number.integerValue() in 1..59) {
+            if (ts[0].asDurationToken?.durationCategory == "1 MINUTES") {
+                ts.movePositionForwardBy(1)
+            }
+            return -number.integerValue().toInt()
         }
-        
+
         ts.position = originalPosition
         return null
     }
@@ -254,20 +368,51 @@ class SpanishDateTimeExtractor internal constructor(
 
     private fun noonMidnightLikeOrMomentOfDay(category: String): Int? {
         val originalPosition = ts.position
+        var hadPreSpecialHour = false
         var relativeIndicator = 0 // 0 = not found, otherwise the sign, +1 or -1
         if (ts[0].hasCategory("pre_special_hour")) {
+            hadPreSpecialHour = true
             if (ts[0].hasCategory("pre_relative_indicator")) {
                 relativeIndicator = if (ts[0].hasCategory("negative")) -1 else 1
                 ts.movePositionForwardBy(ts.indexOfWithoutCategory("date_time_ignore", 1))
             } else {
+                val prep = ts[0].value
                 ts.movePositionForwardBy(1)
+                if ((prep == "a" || prep == "por")
+                    && (ts[0].isValue("el") || ts[0].isValue("la") || ts[0].isValue("los") || ts[0].isValue("las"))
+                ) {
+                    ts.movePositionForwardBy(1)
+                }
             }
+        } else if (ts[0].isValue("en")
+            && (ts[1].isValue("el") || ts[1].isValue("la") || ts[1].isValue("los") || ts[1].isValue("las"))
+        ) {
+            hadPreSpecialHour = true
+            ts.movePositionForwardBy(2)
         }
 
         if (ts[0].hasCategory(category)) {
-            // e.g. mediodía, tarde, noche
+            if (ts[0].hasCategory("tomorrow") && !hadPreSpecialHour) {
+                // Bare "mañana" means tomorrow (via relativeTomorrow), not morning
+                ts.position = originalPosition
+                return null
+            }
+            // e.g. mediodía, tarde, noche, mañana (after pre_special_hour / en la)
             ts.movePositionForwardBy(1)
             return (ts[-1].number!!.integerValue().toInt() + DateTimeExtractorUtils.HOURS_IN_DAY + relativeIndicator) % DateTimeExtractorUtils.HOURS_IN_DAY
+        }
+
+        if ((ts[0].isValue("medio") || ts[0].isValue("medios"))
+            && (ts[1].isValue("día") || ts[1].isValue("dia") || ts[1].isValue("días") || ts[1].isValue("dias"))
+        ) {
+            ts.movePositionForwardBy(2)
+            return (12 + DateTimeExtractorUtils.HOURS_IN_DAY + relativeIndicator) % DateTimeExtractorUtils.HOURS_IN_DAY
+        }
+        if ((ts[0].isValue("media") || ts[0].isValue("medias"))
+            && (ts[1].isValue("noche") || ts[1].isValue("noches"))
+        ) {
+            ts.movePositionForwardBy(2)
+            return (DateTimeExtractorUtils.HOURS_IN_DAY + relativeIndicator) % DateTimeExtractorUtils.HOURS_IN_DAY
         }
 
         ts.position = originalPosition
@@ -298,11 +443,19 @@ class SpanishDateTimeExtractor internal constructor(
     }
 
     fun relativeYesterday(): Int? {
-        // Spanish context: "anteayer" is a single word for "day before yesterday".
-        // The complex multi-word logic from English/Italian is not needed.
         if (ts[0].hasCategory("day_before_yesterday")) {
             ts.movePositionForwardBy(1)
             return -2
+        }
+        if (ts[0].isValue("antes")) {
+            if (ts[1].isValue("de") && ts[2].hasCategory("yesterday")) {
+                ts.movePositionForwardBy(3)
+                return -2
+            }
+            if (ts[1].hasCategory("yesterday")) {
+                ts.movePositionForwardBy(2)
+                return -2
+            }
         }
         if (ts[0].hasCategory("yesterday")) {
             ts.movePositionForwardBy(1)
@@ -312,9 +465,12 @@ class SpanishDateTimeExtractor internal constructor(
     }
 
     fun relativeTomorrow(): Int? {
-        // Spanish context: "pasado mañana" is a single token for "day after tomorrow".
         if (ts[0].hasCategory("day_after_tomorrow")) {
             ts.movePositionForwardBy(1)
+            return 2
+        }
+        if (ts[0].isValue("pasado") && ts[1].hasCategory("tomorrow")) {
+            ts.movePositionForwardBy(2)
             return 2
         }
         if (ts[0].hasCategory("tomorrow")) {

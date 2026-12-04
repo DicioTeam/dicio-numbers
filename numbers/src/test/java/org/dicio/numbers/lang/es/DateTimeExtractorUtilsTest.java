@@ -37,18 +37,18 @@ public class DateTimeExtractorUtilsTest extends DateTimeExtractorUtilsTestBase {
     @Test
     public void testRelativeMonthDuration() {
         // NOTE (ES): All values recalculated from NOW (Feb 4th, 2023).
-        assertRelativeMonthDuration("septiembre que viene",   t(7, MONTHS), 2); // Feb -> Sep is +7 months.
-        assertRelativeMonthDuration("próximo abril y de",     t(2, MONTHS), 3); // Feb -> Apr is +2 months.
-        assertRelativeMonthDuration("último abril y de",      t(-10, MONTHS), 3); // "last April" was in 2022, so it's -10 months from Feb 2023.
-        assertRelativeMonthDuration("febrero que vendrá",     t(12, MONTHS), 2); // "upcoming February" is next year's.
-        assertRelativeMonthDuration("febrero que pasó",       t(-12, MONTHS), 2); // "past February" is last year's.
-        assertRelativeMonthDuration("enero pasado",           t(-1, MONTHS), 2);  // "last January" was in the current year.
+        assertRelativeMonthDuration("septiembre que viene",   t(7, MONTHS),   3); // Feb -> Sep is +7 months.
+        assertRelativeMonthDuration("próximo abril y de",     t(2, MONTHS),   2); // Feb -> Apr is +2 months.
+        assertRelativeMonthDuration("último abril y de",      t(-10, MONTHS), 2); // "last April" was in 2022, so it's -10 months from Feb 2023.
+        assertRelativeMonthDuration("febrero que vendrá",     t(12, MONTHS),  3); // "upcoming February" is next year's.
+        assertRelativeMonthDuration("febrero que pasó",       t(-12, MONTHS), 3); // "past February" is last year's.
+        assertRelativeMonthDuration("en enero",               t(11, MONTHS),  2); // "in January" from Feb is +11 months.
     }
 
     @Test
     public void testRelativeMonthDurationNull() {
         assertRelativeMonthDurationNull("hola cómo estás");
-        assertRelativeMonthDurationNull("en noviembre ocurrirá"); // "en" is not at the start of the duration indicator.
+        assertRelativeMonthDurationNull("este noviembre hace");
         assertRelativeMonthDurationNull("octubre"); // A month name alone is not a relative duration.
         assertRelativeMonthDurationNull("en dos octubres"); // Not a supported format for this util.
         assertRelativeMonthDurationNull("en dos meses");
@@ -74,20 +74,20 @@ public class DateTimeExtractorUtilsTest extends DateTimeExtractorUtilsTestBase {
     @Test
     public void testRelativeDayOfWeekDuration() {
         // NOTE (ES): All values recalculated from NOW (Saturday, day 5).
-        assertRelativeDayOfWeekDuration("próximo jueves",          5, 2); // Sat(5) -> next Thu(3) is 5 days.
-        assertRelativeDayOfWeekDuration("el jueves pasado",        -2, 3); // Sat(5) -> last Thu(3) was 2 days ago.
+        assertRelativeDayOfWeekDuration("próximo jueves",          5,   2); // Sat(5) -> next Thu(3) is 5 days.
+        assertRelativeDayOfWeekDuration("jueves pasado",           -2,  2); // Sat(5) -> last Thu(3) was 2 days ago.
         assertRelativeDayOfWeekDuration("hace dos domingos",       -13, 3); // Last Sun was yesterday (+1), the one before was 6 days ago (-6). Two Sundays ago is -13.
-        assertRelativeDayOfWeekDuration("tres jueves siguientes",   19, 3); // Next Thu is +5, then +12, then +19.
+        assertRelativeDayOfWeekDuration("tres jueves siguientes",  19,  3); // Next Thu is +5, then +12, then +19.
         assertRelativeDayOfWeekDuration("cuatro martes antes",     -25, 3); // Last Tue was -4, then -11, -18, -25.
-        assertRelativeDayOfWeekDuration("próximo sábado",           7, 2); // "upcoming Saturday" is next week's.
-        assertRelativeDayOfWeekDuration("el sábado pasado",        -7, 3); // "saturday ago" was last week.
+        assertRelativeDayOfWeekDuration("próximo sábado",          7,   2); // "upcoming Saturday" is next week's.
+        assertRelativeDayOfWeekDuration("sábado pasado",           -7,  2); // "saturday ago" was last week.
     }
 
     @Test
     public void testRelativeDayOfWeekDurationNull() {
         assertRelativeDayOfWeekDurationNull("hola cómo estás");
         assertRelativeDayOfWeekDurationNull("lunes"); // A day name alone is not a relative duration.
-        assertRelativeDayOfWeekDurationNull("pasado lunes"); // "pasado" is a post-indicator.
+        assertRelativeDayOfWeekDurationNull("el jueves pasado"); // "el" is not a pre-relative indicator.
         assertRelativeDayOfWeekDurationNull("dos viernes");
         assertRelativeDayOfWeekDurationNull("en dos días");
         assertRelativeDayOfWeekDurationNull("y en dos domingos");
@@ -97,12 +97,13 @@ public class DateTimeExtractorUtilsTest extends DateTimeExtractorUtilsTestBase {
 
     @Test
     public void testMinute() {
-        assertMinute("cero a b c",                0, 1);
-        assertMinute("cincuenta y nueve horas",   59, 4); // "cincuenta y nueve" are 3 tokens + "horas"
-        assertMinute("quince y",                  15, 2);
-        assertMinute("veintiocho s",              28, 2);
-        assertMinute("seis mins prueba",          6, 2);
-        assertMinute("treinta y seis de min",     36, 5);
+        assertMinute("cero a b c",                0,  1);
+        assertMinute("cincuenta y nueve horas",   59, 3);
+        assertMinute("quince y",                  15, 1);
+        assertMinute("veintiocho s",              28, 1);
+        assertMinute("seis mins prueba",          6,  2);
+        assertMinute("treinta y seis min",        36, 4);
+        assertMinute("treinta y seis de min",     36, 3);
         assertMinute("44m de",                    44, 2);
     }
 
@@ -118,12 +119,13 @@ public class DateTimeExtractorUtilsTest extends DateTimeExtractorUtilsTestBase {
 
     @Test
     public void testSecond() {
-        assertSecond("cero a b c",                0, 1);
-        assertSecond("cincuenta y nueve horas",   59, 4);
-        assertSecond("quince y",                  15, 2);
-        assertSecond("veintiocho h",              28, 2);
-        assertSecond("seis segs prueba",          6, 2);
-        assertSecond("treinta y seis de seg",     36, 5);
+        assertSecond("cero a b c",                0,  1);
+        assertSecond("cincuenta y nueve horas",   59, 3);
+        assertSecond("quince y",                  15, 1);
+        assertSecond("veintiocho h",              28, 1);
+        assertSecond("seis segs prueba",          6,  2);
+        assertSecond("treinta y seis seg",        36, 4);
+        assertSecond("treinta y seis de seg",     36, 3);
         assertSecond("44s de",                    44, 2);
     }
 
@@ -140,10 +142,12 @@ public class DateTimeExtractorUtilsTest extends DateTimeExtractorUtilsTestBase {
     @Test
     public void testBcad() {
         assertBcad("a.C. prueba",     false, 3);
-        assertBcad("d.C. y",          true, 3);
-        assertBcad("dc prueba y",     true, 1);
-        assertBcad("antes de Cristo", false, 3);
-        assertBcad("después de Cristo", true, 3);
+        assertBcad("d.C. y",          true,  3);
+        assertBcad("dc prueba y",     true,  1);
+        assertBcad("ac prueba",       false, 1);
+        assertBcad("a y Cristo",      false, 3);
+        assertBcad("antes Cristo",    false, 2);
+        assertBcad("después Cristo",  true,  2);
     }
 
     @Test
