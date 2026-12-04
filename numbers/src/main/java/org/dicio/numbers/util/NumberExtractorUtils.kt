@@ -182,10 +182,11 @@ object NumberExtractorUtils {
                 }
             } else if (ts[nextNotIgnore].hasCategory("hundred")) {
                 if (hundred < 0 && ten < 0) {
+                    val hundredValue = ts[nextNotIgnore].number!!.integerValue()
                     if (digit < 0) {
-                        hundred = 100 // e.g. a hundred
-                    } else if (digit == 0L) {
-                        break // do not allow e.g. zero hundred
+                        hundred = hundredValue // e.g. a hundred, doscientos
+                    } else if (digit == 0L || hundredValue != 100L) {
+                        break // do not allow e.g. zero hundred or two three-hundred
                     } else {
                         hundred = digit * 100 // e.g. three hundred
                         digit = -1 // reset digit for e.g. four hundred and nine

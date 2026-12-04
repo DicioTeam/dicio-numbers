@@ -1,0 +1,1130 @@
+{
+  "spaces": " \t\n\f\r:;_!?<>|=()[]{}»«*~^`'\"",
+  "characters_as_word": "%‰#-+.,\\/°ºª",
+  "compound_word_piece_category": "compound_word_piece",
+  "raw_number_categories": [
+    "number",
+    "raw"
+  ],
+  "plural_endings": [],
+  "word_matches": [
+    {
+      "categories": [
+        "ignore",
+        "date_time_ignore"
+      ],
+      "values": [
+        "y"
+      ]
+    },
+    {
+      "categories": [
+        "thousand_separator",
+        "ignore",
+        "date_time_ignore"
+      ],
+      "values": [
+        "."
+      ]
+    },
+    {
+      "categories": [
+        "ordinal_suffix"
+      ],
+      "values": [
+        "°",
+        "º",
+        "ª",
+        "er",
+        "ro",
+        "ra",
+        "do",
+        "da",
+        "to",
+        "ta",
+        "mo",
+        "ma",
+        "vo",
+        "avo",
+        "ava",
+        "avos",
+        "avas",
+        "esimo",
+        "esima",
+        "esimos",
+        "esimas"
+      ]
+    },
+    {
+      "categories": [
+        "point"
+      ],
+      "values": [
+        "coma"
+      ]
+    },
+    {
+      "categories": [
+        "point"
+      ],
+      "values": [
+        "punto"
+      ]
+    },
+    {
+      "categories": [
+        "point",
+        "ignore",
+        "date_time_ignore"
+      ],
+      "values": [
+        ","
+      ]
+    },
+    {
+      "categories": [
+        "fraction_separator"
+      ],
+      "values": [
+        "sobre",
+        "dividido",
+        "partido"
+      ]
+    },
+    {
+      "categories": [
+        "fraction_separator",
+        "date_time_ignore"
+      ],
+      "values": [
+        "/",
+        "\\"
+      ]
+    },
+    {
+      "categories": [
+        "fraction_separator_secondary"
+      ],
+      "values": [
+        "entre"
+      ]
+    },
+    {
+      "categories": [
+        "fraction_separator_secondary",
+        "date_time_ignore",
+        "pre_special_hour"
+      ],
+      "values": [
+        "por"
+      ]
+    },
+    {
+      "categories": [
+        "fraction_separator_secondary",
+        "special_minute_before",
+        "date_time_ignore"
+      ],
+      "values": [
+        "para"
+      ]
+    },
+    {
+      "categories": [
+        "sign",
+        "positive"
+      ],
+      "values": [
+        "positivo",
+        "mas",
+        "+"
+      ]
+    },
+    {
+      "categories": [
+        "sign",
+        "negative"
+      ],
+      "values": [
+        "negativo",
+        "menos"
+      ]
+    },
+    {
+      "categories": [
+        "sign",
+        "negative",
+        "date_time_ignore"
+      ],
+      "values": [
+        "-"
+      ]
+    },
+    {
+      "categories": [
+        "duration_separator",
+        "date_time_ignore"
+      ],
+      "values": [
+        "de",
+        "del"
+      ]
+    },
+    {
+      "categories": [
+        "date_time_ignore",
+        "pre_special_hour"
+      ],
+      "values": [
+        "el",
+        "los",
+        "al"
+      ]
+    },
+    {
+      "categories": [
+        "date_time_ignore",
+        "pre_hour",
+        "pre_special_hour"
+      ],
+      "values": [
+        "la",
+        "las"
+      ]
+    },
+    {
+      "categories": [
+        "pre_hour",
+        "pre_special_hour",
+        "bcad_before",
+        "ampm_before"
+      ],
+      "values": [
+        "a"
+      ]
+    },
+    {
+      "categories": [
+        "bcad_after",
+        "date_time_ignore"
+      ],
+      "values": [
+        "d"
+      ]
+    },
+    {
+      "categories": [
+        "pre_hour"
+      ],
+      "values": [
+        "hora",
+        "horas"
+      ]
+    },
+    {
+      "categories": [
+        "date_time_ignore",
+        "pre_special_hour"
+      ],
+      "values": [
+        "este",
+        "esta",
+        "estos",
+        "estas",
+        "ese",
+        "esa",
+        "esos",
+        "esas",
+        "aquel",
+        "aquella",
+        "aquellos",
+        "aquellas"
+      ]
+    },
+    {
+      "categories": [
+        "date_time_ignore",
+        "pre_relative_indicator",
+        "positive"
+      ],
+      "values": [
+        "en"
+      ]
+    },
+    {
+      "categories": [
+        "pre_relative_indicator",
+        "positive"
+      ],
+      "values": [
+        "dentro"
+      ]
+    },
+    {
+      "categories": [
+        "date_time_ignore"
+      ],
+      "values": [
+        "que"
+      ]
+    },
+    {
+      "categories": [
+        "post_relative_indicator",
+        "positive"
+      ],
+      "values": [
+        "viene",
+        "vendra",
+        "entrante"
+      ]
+    },
+    {
+      "categories": [
+        "post_relative_indicator",
+        "negative"
+      ],
+      "values": [
+        "paso",
+        "transcurrio",
+        "atras"
+      ]
+    },
+    {
+      "categories": [
+        "pre_relative_indicator",
+        "post_relative_indicator",
+        "positive"
+      ],
+      "values": [
+        "siguiente",
+        "siguientes",
+        "posterior",
+        "posteriores",
+        "proximo",
+        "proximos",
+        "proxima",
+        "proximas"
+      ]
+    },
+    {
+      "categories": [
+        "pre_relative_indicator",
+        "post_relative_indicator",
+        "positive",
+        "bcad_after",
+        "pre_special_hour"
+      ],
+      "values": [
+        "despues"
+      ]
+    },
+    {
+      "categories": [
+        "pre_relative_indicator",
+        "post_relative_indicator",
+        "negative"
+      ],
+      "values": [
+        "anterior",
+        "anteriores",
+        "pasado",
+        "pasados",
+        "pasada",
+        "pasadas",
+        "ultimo",
+        "ultimos",
+        "ultima",
+        "ultimas",
+        "precedido",
+        "precedidos",
+        "precedida",
+        "precedidas",
+        "transcurrido",
+        "transcurridos"
+      ]
+    },
+    {
+      "categories": [
+        "pre_relative_indicator",
+        "post_relative_indicator",
+        "negative",
+        "bcad_before",
+        "pre_special_hour"
+      ],
+      "values": [
+        "antes"
+      ]
+    },
+    {
+      "categories": [
+        "pre_relative_indicator",
+        "negative"
+      ],
+      "values": [
+        "hace"
+      ]
+    },
+    {
+      "categories": [
+        "day_before_yesterday"
+      ],
+      "values": [
+        "anteayer",
+        "antier"
+      ]
+    },
+    {
+      "categories": [
+        "yesterday"
+      ],
+      "values": [
+        "ayer"
+      ]
+    },
+    {
+      "categories": [
+        "today"
+      ],
+      "values": [
+        "hoy"
+      ]
+    },
+    {
+      "categories": [
+        "day_after_tomorrow"
+      ],
+      "values": [
+        "pasadomanana"
+      ]
+    },
+    {
+      "categories": [
+        "bcad_identifier"
+      ],
+      "values": [
+        "cristo",
+        "c"
+      ]
+    },
+    {
+      "categories": [
+        "bcad_before_combined"
+      ],
+      "values": [
+        "ac",
+        "ane"
+      ]
+    },
+    {
+      "categories": [
+        "bcad_after_combined"
+      ],
+      "values": [
+        "dc",
+        "ec"
+      ]
+    },
+    {
+      "categories": [
+        "ampm_before"
+      ],
+      "values": [
+        "ante"
+      ]
+    },
+    {
+      "categories": [
+        "ampm_after"
+      ],
+      "values": [
+        "p",
+        "post"
+      ]
+    },
+    {
+      "categories": [
+        "ampm_identifier"
+      ],
+      "values": [
+        "m",
+        "meridiem",
+        "meridiano"
+      ]
+    },
+    {
+      "categories": [
+        "ampm_before_combined"
+      ],
+      "values": [
+        "am"
+      ]
+    },
+    {
+      "categories": [
+        "ampm_after_combined"
+      ],
+      "values": [
+        "pm"
+      ]
+    }
+  ],
+  "number_mappings": [
+    {
+      "categories": [
+        "number",
+        "digit",
+        "digit_after_point",
+        "compound_word_piece"
+      ],
+      "values": {
+        "cero": 0,
+        "uno": 1,
+        "dos": 2,
+        "tres": 3,
+        "cuatro": 4,
+        "cinco": 5,
+        "seis": 6,
+        "siete": 7,
+        "ocho": 8,
+        "nueve": 9
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "digit",
+        "compound_word_piece"
+      ],
+      "values": {
+        "un": 1,
+        "una": 1
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "teen",
+        "compound_word_piece"
+      ],
+      "values": {
+        "diez": 10,
+        "once": 11,
+        "doce": 12,
+        "trece": 13,
+        "catorce": 14,
+        "quince": 15,
+        "dieciseis": 16,
+        "diecisiete": 17,
+        "dieciocho": 18,
+        "diecinueve": 19,
+        "veintiuno": 21,
+        "veintiun": 21,
+        "veintiuna": 21,
+        "veintidos": 22,
+        "veintitres": 23,
+        "veinticuatro": 24,
+        "veinticinco": 25,
+        "veintiseis": 26,
+        "veintisiete": 27,
+        "veintiocho": 28,
+        "veintinueve": 29
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "tens",
+        "compound_word_piece"
+      ],
+      "values": {
+        "veinte": 20,
+        "treinta": 30,
+        "cuarenta": 40,
+        "cincuenta": 50,
+        "sesenta": 60,
+        "setenta": 70,
+        "ochenta": 80,
+        "noventa": 90
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "hundred",
+        "compound_word_piece"
+      ],
+      "values": {
+        "cien": 100,
+        "ciento": 100,
+        "doscientos": 200,
+        "doscientas": 200,
+        "dosciento": 200,
+        "trescientos": 300,
+        "trescientas": 300,
+        "tresciento": 300,
+        "cuatrocientos": 400,
+        "cuatrocientas": 400,
+        "cuatrociento": 400,
+        "quinientos": 500,
+        "quinientas": 500,
+        "quiniento": 500,
+        "seiscientos": 600,
+        "seiscientas": 600,
+        "seisciento": 600,
+        "setecientos": 700,
+        "setecientas": 700,
+        "seteciento": 700,
+        "ochocientos": 800,
+        "ochocientas": 800,
+        "ochociento": 800,
+        "novecientos": 900,
+        "novecientas": 900,
+        "noveciento": 900
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "multiplier",
+        "compound_word_piece"
+      ],
+      "values": {
+        "mil": 1000,
+        "miles": 1000,
+        "millon": 1000000,
+        "millones": 1000000,
+        "millardo": 1000000000,
+        "millardos": 1000000000,
+        "billon": 1000000000000,
+        "billones": 1000000000000,
+        "trillon": 1000000000000000000,
+        "trillones": 1000000000000000000
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "ordinal",
+        "digit",
+        "compound_word_piece"
+      ],
+      "values": {
+        "primero": 1,
+        "primera": 1,
+        "primeros": 1,
+        "primeras": 1,
+        "primer": 1,
+        "segundo": 2,
+        "segunda": 2,
+        "segundos": 2,
+        "segundas": 2,
+        "tercero": 3,
+        "tercera": 3,
+        "terceros": 3,
+        "terceras": 3,
+        "tercer": 3,
+        "cuarto": 4,
+        "cuarta": 4,
+        "cuartos": 4,
+        "cuartas": 4,
+        "quinto": 5,
+        "quinta": 5,
+        "quintos": 5,
+        "quintas": 5,
+        "sexto": 6,
+        "sexta": 6,
+        "sextos": 6,
+        "sextas": 6,
+        "septimo": 7,
+        "septima": 7,
+        "septimos": 7,
+        "septimas": 7,
+        "setimo": 7,
+        "setima": 7,
+        "setimos": 7,
+        "setimas": 7,
+        "octavo": 8,
+        "octava": 8,
+        "octavos": 8,
+        "octavas": 8,
+        "noveno": 9,
+        "novena": 9,
+        "novenos": 9,
+        "novenas": 9
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "ordinal",
+        "teen",
+        "compound_word_piece"
+      ],
+      "values": {
+        "decimo": 10,
+        "decima": 10,
+        "decimos": 10,
+        "decimas": 10,
+        "undecimo": 11,
+        "undecima": 11,
+        "undecimos": 11,
+        "undecimas": 11,
+        "decimoprimero": 11,
+        "decimoprimera": 11,
+        "decimoprimeros": 11,
+        "decimoprimeras": 11,
+        "decimoprimer": 11,
+        "duodecimo": 12,
+        "duodecima": 12,
+        "duodecimos": 12,
+        "duodecimas": 12,
+        "decimosegundo": 12,
+        "decimosegunda": 12,
+        "decimosegundos": 12,
+        "decimosegundas": 12,
+        "decimotercero": 13,
+        "decimotercera": 13,
+        "decimoterceros": 13,
+        "decimoterceras": 13,
+        "decimotercer": 13,
+        "decimocuarto": 14,
+        "decimocuarta": 14,
+        "decimocuartos": 14,
+        "decimocuartas": 14,
+        "decimoquinto": 15,
+        "decimoquinta": 15,
+        "decimoquintos": 15,
+        "decimoquintas": 15,
+        "decimosexto": 16,
+        "decimosexta": 16,
+        "decimosextos": 16,
+        "decimosextas": 16,
+        "decimoseptimo": 17,
+        "decimoseptima": 17,
+        "decimoseptimos": 17,
+        "decimoseptimas": 17,
+        "decimoctavo": 18,
+        "decimoctava": 18,
+        "decimoctavos": 18,
+        "decimoctavas": 18,
+        "decimooctavo": 18,
+        "decimooctava": 18,
+        "decimooctavos": 18,
+        "decimooctavas": 18,
+        "decimonoveno": 19,
+        "decimonovena": 19,
+        "decimonovenos": 19,
+        "decimonovenas": 19
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "ordinal",
+        "tens",
+        "compound_word_piece"
+      ],
+      "values": {
+        "vigesimo": 20,
+        "vigesima": 20,
+        "vigesimos": 20,
+        "vigesimas": 20,
+        "trigesimo": 30,
+        "trigesima": 30,
+        "trigesimos": 30,
+        "trigesimas": 30,
+        "cuadragesimo": 40,
+        "cuadragesima": 40,
+        "cuadragesimos": 40,
+        "cuadragesimas": 40,
+        "quincuagesimo": 50,
+        "quincuagesima": 50,
+        "quincuagesimos": 50,
+        "quincuagesimas": 50,
+        "sexagesimo": 60,
+        "sexagesima": 60,
+        "sexagesimos": 60,
+        "sexagesimas": 60,
+        "septuagesimo": 70,
+        "septuagesima": 70,
+        "septuagesimos": 70,
+        "septuagesimas": 70,
+        "octogesimo": 80,
+        "octogesima": 80,
+        "octogesimos": 80,
+        "octogesimas": 80,
+        "nonagesimo": 90,
+        "nonagesima": 90,
+        "nonagesimos": 90,
+        "nonagesimas": 90
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "ordinal",
+        "hundred",
+        "compound_word_piece"
+      ],
+      "values": {
+        "centesimo": 100,
+        "centesima": 100,
+        "centesimos": 100,
+        "centesimas": 100,
+        "ducentesimo": 200,
+        "ducentesima": 200,
+        "ducentesimos": 200,
+        "ducentesimas": 200,
+        "tricentesimo": 300,
+        "tricentesima": 300,
+        "tricentesimos": 300,
+        "tricentesimas": 300,
+        "cuadringentesimo": 400,
+        "cuadringentesima": 400,
+        "cuadringentesimos": 400,
+        "cuadringentesimas": 400,
+        "quingentesimo": 500,
+        "quingentesima": 500,
+        "quingentesimos": 500,
+        "quingentesimas": 500,
+        "sexcentesimo": 600,
+        "sexcentesima": 600,
+        "sexcentesimos": 600,
+        "sexcentesimas": 600,
+        "septingentesimo": 700,
+        "septingentesima": 700,
+        "septingentesimos": 700,
+        "septingentesimas": 700,
+        "octingentesimo": 800,
+        "octingentesima": 800,
+        "octingentesimos": 800,
+        "octingentesimas": 800,
+        "noningentesimo": 900,
+        "noningentesima": 900,
+        "noningentesimos": 900,
+        "noningentesimas": 900
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "ordinal",
+        "multiplier",
+        "compound_word_piece"
+      ],
+      "values": {
+        "milesimo": 1000,
+        "milesima": 1000,
+        "milesimos": 1000,
+        "milesimas": 1000,
+        "millonesimo": 1000000,
+        "millonesima": 1000000,
+        "millonesimos": 1000000,
+        "millonesimas": 1000000,
+        "milmillonesimo": 1000000000,
+        "milmillonesima": 1000000000,
+        "milmillonesimos": 1000000000,
+        "milmillonesimas": 1000000000,
+        "millardesimo": 1000000000,
+        "millardesima": 1000000000,
+        "millardesimos": 1000000000,
+        "millardesimas": 1000000000,
+        "billonesimo": 1000000000000,
+        "billonesima": 1000000000000,
+        "billonesimos": 1000000000000,
+        "billonesimas": 1000000000000,
+        "trillonesimo": 1000000000000000000,
+        "trillonesima": 1000000000000000000,
+        "trillonesimos": 1000000000000000000,
+        "trillonesimas": 1000000000000000000
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "fraction_denominator"
+      ],
+      "values": {
+        "tercio": 3,
+        "tercios": 3,
+        "onceavo": 11,
+        "onceavos": 11,
+        "doceavo": 12,
+        "doceavos": 12,
+        "treceavo": 13,
+        "treceavos": 13,
+        "catorceavo": 14,
+        "catorceavos": 14,
+        "quinceavo": 15,
+        "quinceavos": 15,
+        "dieciseisavo": 16,
+        "dieciseisavos": 16,
+        "diecisieteavo": 17,
+        "diecisieteavos": 17,
+        "dieciochoavo": 18,
+        "dieciochoavos": 18,
+        "diecinueveavo": 19,
+        "diecinueveavos": 19,
+        "veinteavo": 20,
+        "veinteavos": 20,
+        "veintiunavo": 21,
+        "veintiunavos": 21,
+        "veintidosavo": 22,
+        "veintidosavos": 22,
+        "veintitresavo": 23,
+        "veintitresavos": 23,
+        "veinticuatroavo": 24,
+        "veinticuatroavos": 24,
+        "veinticincoavo": 25,
+        "veinticincoavos": 25,
+        "veintiseisavo": 26,
+        "veintiseisavos": 26,
+        "veintisieteavo": 27,
+        "veintisieteavos": 27,
+        "veintiochoavo": 28,
+        "veintiochoavos": 28,
+        "veintinueveavo": 29,
+        "veintinueveavos": 29,
+        "treintavo": 30,
+        "treintavos": 30,
+        "cuarentavo": 40,
+        "cuarentavos": 40,
+        "cincuentavo": 50,
+        "cincuentavos": 50,
+        "sesentavo": 60,
+        "sesentavos": 60,
+        "setentavo": 70,
+        "setentavos": 70,
+        "ochentavo": 80,
+        "ochentavos": 80,
+        "noventavo": 90,
+        "noventavos": 90
+      }
+    },
+    {
+      "categories": [
+        "number",
+        "suffix_multiplier"
+      ],
+      "values": {
+        "medio": 0.5,
+        "media": 0.5,
+        "medios": 0.5,
+        "medias": 0.5,
+        "mitad": 0.5,
+        "mitades": 0.5,
+        "par": 2,
+        "pares": 2,
+        "dupla": 2,
+        "duplas": 2,
+        "pareja": 2,
+        "parejas": 2,
+        "trio": 3,
+        "trios": 3,
+        "cuarteto": 4,
+        "cuartetos": 4,
+        "decena": 10,
+        "decenas": 10,
+        "docena": 12,
+        "docenas": 12,
+        "quincena": 15,
+        "quincenas": 15,
+        "veintena": 20,
+        "veintenas": 20,
+        "treintena": 30,
+        "treintenas": 30,
+        "cuarentena": 40,
+        "cuarentenas": 40,
+        "centena": 100,
+        "centenas": 100,
+        "porciento": 0.01,
+        "pc": 0.01,
+        "%": 0.01,
+        "pormil": 0.001,
+        "‰": 0.001
+      }
+    },
+    {
+      "categories": [
+        "month_name"
+      ],
+      "values": {
+        "enero": 1,
+        "ene": 1,
+        "febrero": 2,
+        "feb": 2,
+        "marzo": 3,
+        "mar": 3,
+        "abril": 4,
+        "abr": 4,
+        "mayo": 5,
+        "may": 5,
+        "junio": 6,
+        "jun": 6,
+        "julio": 7,
+        "jul": 7,
+        "agosto": 8,
+        "ago": 8,
+        "septiembre": 9,
+        "setiembre": 9,
+        "sep": 9,
+        "sept": 9,
+        "set": 9,
+        "octubre": 10,
+        "oct": 10,
+        "noviembre": 11,
+        "nov": 11,
+        "diciembre": 12,
+        "dic": 12
+      }
+    },
+    {
+      "categories": [
+        "day_of_week"
+      ],
+      "values": {
+        "lunes": 0,
+        "lun": 0,
+        "martes": 1,
+        "miercoles": 2,
+        "mie": 2,
+        "mier": 2,
+        "jueves": 3,
+        "jue": 3,
+        "viernes": 4,
+        "vie": 4,
+        "sabado": 5,
+        "sabados": 5,
+        "sab": 5,
+        "domingo": 6,
+        "domingos": 6,
+        "dom": 6
+      }
+    },
+    {
+      "categories": [
+        "noon_midnight_like",
+        "moment_of_day"
+      ],
+      "values": {
+        "mediodia": 12,
+        "medianoche": 0
+      }
+    },
+    {
+      "categories": [
+        "moment_of_day",
+        "tomorrow"
+      ],
+      "values": {
+        "manana": 9
+      }
+    },
+    {
+      "categories": [
+        "moment_of_day"
+      ],
+      "values": {
+        "madrugada": 3,
+        "amanecer": 6,
+        "amaneciendo": 6,
+        "desayuno": 7,
+        "desayunos": 7,
+        "mananas": 9,
+        "almuerzo": 12,
+        "almuerzos": 12,
+        "tarde": 15,
+        "tardes": 15,
+        "atardecer": 18,
+        "atardeceres": 18,
+        "cena": 20,
+        "cenas": 20,
+        "noche": 21,
+        "noches": 21
+      }
+    }
+  ],
+  "duration_words": {
+    "1 NANOS": [
+      "nanosegundo",
+      "nanosegundos",
+      "ns"
+    ],
+    "1 MICROS": [
+      "microsegundo",
+      "microsegundos",
+      "μs"
+    ],
+    "1 MILLIS": [
+      "milisegundo",
+      "milisegundos",
+      "ms"
+    ],
+    "1 SECONDS": [
+      "segundo",
+      "segundos",
+      "s",
+      "seg",
+      "segs"
+    ],
+    "1 MINUTES": [
+      "minuto",
+      "minutos",
+      "m",
+      "min",
+      "mins"
+    ],
+    "1 HOURS": [
+      "hora",
+      "horas",
+      "h",
+      "hr",
+      "hrs"
+    ],
+    "1 DAYS": [
+      "dia",
+      "dias",
+      "jornada",
+      "jornadas",
+      "d"
+    ],
+    "1 WEEKS": [
+      "semana",
+      "semanas",
+      "sem",
+      "sems"
+    ],
+    "1 MONTHS": [
+      "mes",
+      "meses"
+    ],
+    "1 YEARS": [
+      "ano",
+      "anos"
+    ],
+    "1 DECADES": [
+      "decada",
+      "decadas",
+      "decenio",
+      "decenios"
+    ],
+    "1 CENTURIES": [
+      "siglo",
+      "siglos"
+    ],
+    "1 MILLENNIA": [
+      "milenio",
+      "milenios"
+    ]
+  },
+  "duration_restrict_after_number": [
+    "ns",
+    "μs",
+    "ms",
+    "s",
+    "m",
+    "h",
+    "d"
+  ]
+}
