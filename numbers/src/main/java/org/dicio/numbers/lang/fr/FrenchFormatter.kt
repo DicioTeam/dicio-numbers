@@ -90,9 +90,17 @@ class FrenchFormatter : Formatter("config/fr-fr") {
             if (value < 1.0) result.append("zéro")
             result.append(" virgule")
             val fractional = String.format(Locale.ENGLISH, "%.${realPlaces}f", value % 1)
-            for (i in 2 until fractional.length) {
+            // French reads decimal digits in pairs: 3.14 -> "trois virgule quatorze",
+            // 3.05 -> "trois virgule zéro cinq", 3.1415 -> "trois virgule quatorze quinze"
+            var i = 2
+            while (i < fractional.length) {
+                val pair = fractional.substring(i, minOf(i + 2, fractional.length))
+                if (pair.length == 2 && pair[0] == '0') {
+                    result.append(" zéro")
+                }
                 result.append(" ")
-                result.append(NUMBER_NAMES[(fractional[i].code - '0'.code).toLong()])
+                result.append(pronounceInteger(pair.toLong(), false))
+                i += pair.length
             }
         }
 

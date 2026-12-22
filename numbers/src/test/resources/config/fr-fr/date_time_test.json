@@ -1,0 +1,25 @@
+{
+  "test_nice_year": {
+    "1": {"datetime_param": "1984, 4, 28, 12, 0, 0", "bc": "False", "assertEqual": "mille neuf cent quatre vingt quatre"},
+    "2": {"datetime_param": "810, 8, 13, 12, 0, 0", "bc": "True", "assertEqual": "huit cent dix avant Jésus-Christ"},
+    "3": {"datetime_param": "2026, 12, 22, 12, 0, 0", "bc": "False", "assertEqual": "deux mille vingt six"},
+    "4": {"datetime_param": "2000, 1, 1, 12, 0, 0", "bc": "False", "assertEqual": "deux mille"},
+    "5": {"datetime_param": "1900, 1, 1, 12, 0, 0", "bc": "False", "assertEqual": "mille neuf cents"},
+    "6": {"datetime_param": "96, 1, 1, 12, 0, 0", "bc": "False", "assertEqual": "quatre vingt seize"}
+  },
+  "test_nice_date": {
+    "1": {"datetime_param": "2021, 4, 28, 12, 0, 0", "now": "None", "assertEqual": "mercredi vingt-huit avril deux mille vingt un"},
+    "2": {"datetime_param": "2021, 4, 28, 12, 0, 0", "now": "2021, 4, 28, 12, 0, 0", "assertEqual": "aujourd'hui"},
+    "3": {"datetime_param": "2021, 4, 27, 12, 0, 0", "now": "2021, 4, 28, 12, 0, 0", "assertEqual": "hier"},
+    "4": {"datetime_param": "2021, 4, 29, 12, 0, 0", "now": "2021, 4, 28, 12, 0, 0", "assertEqual": "demain"}
+  },
+  "test_nice_date_time": {
+    "1": {
+      "datetime_param": "2022, 5, 10, 15, 30, 0",
+      "now": "2022, 5, 10, 12, 0, 0",
+      "use_24hour": "True",
+      "use_ampm": "False",
+      "assertEqual": "aujourd'hui à quinze heure trente"
+    }
+  }
+}
